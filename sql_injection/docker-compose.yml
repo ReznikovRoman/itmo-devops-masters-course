@@ -1,0 +1,16 @@
+version: '3'
+services:
+  db:
+    image: postgres:16
+    container_name: postgres_sqli_demo
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: sqli_demo
+    ports:
+      - "5437:5432"
+    volumes:
+      - sqli_demo_data:/var/lib/postgresql/data
+
+volumes:
+  sqli_demo_data:
