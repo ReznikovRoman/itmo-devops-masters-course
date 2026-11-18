@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16
+    container_name: postgres_reliability_demo
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: reliability_demo
+    ports:
+      - "5439:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d reliability_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+  payment_mock:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: payment_mock
+    command: ["uvicorn", "payment_mock.mock_server:app", "--host", "0.0.0.0", "--port", "9000"]
+    ports:
+      - "9000:9000"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: reliability_app
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      DATABASE_URL: postgresql://user:password@db:5432/reliability_demo
+      PAYMENT_API_URL: http://payment_mock:9000/charge
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      payment_mock:
+        condition: service_started
+    restart: on-failure:5
