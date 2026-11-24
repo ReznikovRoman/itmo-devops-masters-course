@@ -1,0 +1,7 @@
+pymongo==4.10.1
+psycopg2-binary==2.9.13
+bcrypt==4.2.1
+pytest==8.3.3
+mongomock==4.3.0
+ruff==0.7.0
+bandit==1.7.10

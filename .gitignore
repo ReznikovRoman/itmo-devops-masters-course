@@ -162,3 +162,5 @@ cython_debug/
 drafts/
 
 .idea/
+
+db_security_demo/backups/

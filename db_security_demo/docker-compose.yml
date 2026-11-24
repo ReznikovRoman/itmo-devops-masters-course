@@ -1,0 +1,16 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: mongo_security_demo
+    ports:
+      - "27018:27017"
+
+  db:
+    image: postgres:16
+    container_name: postgres_security_demo
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: db_security_demo
+    ports:
+      - "5440:5432"
