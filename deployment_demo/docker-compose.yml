@@ -1,0 +1,33 @@
+services:
+  app_v1_a:
+    build: .
+    env_file: ./envs/app_v1_a.env
+
+  app_v1_b:
+    build: .
+    env_file: ./envs/app_v1_b.env
+
+  app_v1_c:
+    build: .
+    env_file: ./envs/app_v1_c.env
+
+  # "Плохой" новый релиз: заметная задержка и доля ошибок
+  app_v2:
+    build: .
+    environment:
+      VERSION: v2
+      FAULT_RATE: "0.2"
+      EXTRA_LATENCY_MS: "400"
+
+  nginx:
+    image: nginx:1.27
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/00-logging.conf:/etc/nginx/conf.d/00-logging.conf:ro
+      - ./nginx/active.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app_v1_a
+      - app_v1_b
+      - app_v1_c
+      - app_v2
